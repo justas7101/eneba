@@ -32,5 +32,17 @@ services:
         condition: service_healthy
     command: php -S 0.0.0.0:8000 -t public public/index.php
 
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app          # your code is shared with the container
+      - /app/node_modules        # keeps installed packages inside Docker, not on the Windows disk
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    command: sh -c "npm install && npm run dev"
+
 volumes:
   db_data:

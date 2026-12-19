@@ -1,0 +1,18 @@
+// Shapes of the JSON our backend returns. Prices are in cents.
+
+// One card in the catalog (GET /api/products)
+export interface ProductSummary {
+  id: number;
+  name: string;
+  image_url: string | null;
+  release_year: number;
+  price_cents: number;   // cheapest matching offer
+  offer_count: number;
+}
+
+export interface ProductListResponse {
+  items: ProductSummary[];
+  total: number;
+  page: number;
+  per_page: number;
+}
