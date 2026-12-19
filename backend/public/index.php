@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../src/Database.php';
+require __DIR__ . '/../src/products.php';
 
 // Every response from this API is JSON.
 header('Content-Type: application/json');
@@ -21,9 +22,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
 try {
+    // Simple router: one branch per endpoint.
     if ($path === '/api/health') {
         db()->query('SELECT 1'); // throws if MySQL is unreachable
         echo json_encode(['status' => 'ok', 'database' => 'connected']);
+    } elseif ($path === '/api/products') {
+        echo json_encode(listProducts());
+    } elseif ($path === '/api/filters') {
+        echo json_encode(getFilters());
     } else {
         http_response_code(404);
         echo json_encode(['error' => 'Not found']);

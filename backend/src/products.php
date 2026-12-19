@@ -1,0 +1,95 @@
+<?php
+declare(strict_types=1);
+
+// GET /api/products
+// Optional query params: search, platform, region, min_price, max_price (cents),
+//                        sort, page, per_page
+function listProducts(): array
+{
+    // 1) Build the WHERE conditions from whichever filters were sent.
+    //    Values are never pasted into the SQL: we use :placeholders and pass
+    //    them separately, which prevents SQL injection.
+    $where  = [];
+    $params = [];
+
+    if (!empty($_GET['search'])) {
+        $where[] = 'p.name LIKE :search';
+        $params['search'] = '%' . $_GET['search'] . '%'; // % = "anything"
+    }
+    if (!empty($_GET['platform'])) {
+        $where[] = 'o.platform_id = :platform';
+        $params['platform'] = (int)$_GET['platform'];
+    }
+    if (!empty($_GET['region'])) {
+        $where[] = 'o.region_id = :region';
+        $params['region'] = (int)$_GET['region'];
+    }
+    if (isset($_GET['min_price']) && $_GET['min_price'] !== '') {
+        $where[] = 'o.price_cents >= :min_price';
+        $params['min_price'] = (int)$_GET['min_price'];
+    }
+    if (isset($_GET['max_price']) && $_GET['max_price'] !== '') {
+        $where[] = 'o.price_cents <= :max_price';
+        $params['max_price'] = (int)$_GET['max_price'];
+    }
+
+    // Join the conditions with AND, or use no WHERE at all if there are none.
+    $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+
+    // 2) Sorting. ORDER BY can't use placeholders, so we only allow values
+    //    from this fixed list. Anything else falls back to sorting by name.
+    $sorts = [
+        'price_asc'  => 'price_cents ASC',
+        'price_desc' => 'price_cents DESC',
+        'name'       => 'p.name ASC',
+        'newest'     => 'p.release_year DESC',
+    ];
+    $orderBy = $sorts[$_GET['sort'] ?? 'name'] ?? $sorts['name'];
+
+    // 3) Pagination. (int) casts make these safe to put directly into the SQL.
+    $page    = max(1, (int)($_GET['page'] ?? 1));
+    $perPage = min(50, max(1, (int)($_GET['per_page'] ?? 12)));
+    $offset  = ($page - 1) * $perPage;
+
+    // 4) How many products match in total (the frontend needs this for page buttons).
+    $countStmt = db()->prepare(
+        "SELECT COUNT(DISTINCT p.id)
+         FROM products p
+         JOIN offers o ON o.product_id = p.id
+         $whereSql"
+    );
+    $countStmt->execute($params);
+    $total = (int)$countStmt->fetchColumn();
+
+    // 5) The page of products. GROUP BY p.id gives one row per product;
+    //    MIN() picks its cheapest matching offer, COUNT() counts matching offers.
+    //    "p.id" at the end keeps the order stable when two rows tie.
+    $stmt = db()->prepare(
+        "SELECT p.id, p.name, p.image_url, p.release_year,
+                MIN(o.price_cents) AS price_cents,
+                COUNT(o.id)        AS offer_count
+         FROM products p
+         JOIN offers o ON o.product_id = p.id
+         $whereSql
+         GROUP BY p.id
+         ORDER BY $orderBy, p.id
+         LIMIT $perPage OFFSET $offset"
+    );
+    $stmt->execute($params);
+
+    return [
+        'items'    => $stmt->fetchAll(),
+        'total'    => $total,
+        'page'     => $page,
+        'per_page' => $perPage,
+    ];
+}
+
+// GET /api/filters: the options for the filter dropdowns.
+function getFilters(): array
+{
+    return [
+        'platforms' => db()->query('SELECT id, name FROM platforms ORDER BY name')->fetchAll(),
+        'regions'   => db()->query('SELECT id, name FROM regions ORDER BY name')->fetchAll(),
+    ];
+}
