@@ -22,3 +22,15 @@ export interface FiltersResponse {
   platforms: { id: number; name: string }[];
   regions: { id: number; name: string }[];
 }
+
+// One suggestion in the header search dropdown (GET /api/search)
+export interface SearchSuggestion {
+  id: number;
+  name: string;
+  image_url: string | null;
+  price_cents: number;
+}
+
+export interface SearchResponse {
+  items: SearchSuggestion[];
+}

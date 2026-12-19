@@ -20,6 +20,12 @@ export default function Store() {
   const [searchText, setSearchText] = useState(params.get('search') ?? '');
   const [minText, setMinText] = useState(params.get('min') ?? '');
   const [maxText, setMaxText] = useState(params.get('max') ?? '');
+  // When the URL's search changes from outside this page (e.g. the header search
+  // box), keep the Store's own search input in sync with it.
+  const urlSearch = params.get('search') ?? '';
+  useEffect(() => {
+    setSearchText(urlSearch);
+  }, [urlSearch]);
 
   // Load the dropdown options once.
   useEffect(() => {

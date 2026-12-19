@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router-dom';
 import Home from './pages/Home';
 import Store from './pages/Store';
+import SearchBox from './components/SearchBox';
 
 // Placeholder pages; we build the real ones in the next steps.; (deleted function store ?)
 function ProductPage() {
@@ -13,9 +14,10 @@ function NotFound() {
 export default function App() {
   return (
     <div>
-      <nav style={{ display: 'flex', gap: 16, padding: 16 }}>
+      <nav style={{ display: 'flex', gap: 16, padding: 16, alignItems: 'center' }}>
         <Link to="/">Home</Link>
         <Link to="/store">Store</Link>
+        <SearchBox />
       </nav>
 
       <main style={{ padding: 16 }}>
