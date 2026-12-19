@@ -100,3 +100,44 @@ function getFilters(): array
         'regions'   => db()->query('SELECT id, name FROM regions ORDER BY name')->fetchAll(),
     ];
 }
+
+// GET /api/products/{id}: one product with all its available offers.
+// Returns null if the product doesn't exist.
+function getProduct(int $id): ?array
+{
+    $stmt = db()->prepare(
+        'SELECT id, name, description, image_url, release_year
+         FROM products WHERE id = :id'
+    );
+    $stmt->execute(['id' => $id]);
+    $product = $stmt->fetch(); // false when no row was found
+
+    if (!$product) {
+        return null;
+    }
+
+    // One row per offer. The LEFT JOIN to game_keys only matches UNSOLD keys,
+    // so COUNT(k.id) is the offer's stock. HAVING hides sold-out offers.
+    $stmt = db()->prepare(
+        'SELECT o.id, o.price_cents,
+                s.name   AS seller_name,
+                s.rating AS seller_rating,
+                pl.name  AS platform,
+                r.name   AS region,
+                COUNT(k.id) AS stock
+         FROM offers o
+         JOIN sellers   s  ON s.id  = o.seller_id
+         JOIN platforms pl ON pl.id = o.platform_id
+         JOIN regions   r  ON r.id  = o.region_id
+         LEFT JOIN game_keys k ON k.offer_id = o.id AND k.order_id IS NULL
+         WHERE o.product_id = :id
+         GROUP BY o.id
+         HAVING stock > 0
+         ORDER BY o.price_cents, o.id'
+    );
+    $stmt->execute(['id' => $id]);
+
+    $product['offers'] = $stmt->fetchAll();
+
+    return $product;
+}

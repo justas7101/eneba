@@ -29,6 +29,15 @@ try {
         echo json_encode(['status' => 'ok', 'database' => 'connected']);
     } elseif ($path === '/api/products') {
         echo json_encode(listProducts());
+    } elseif (preg_match('#^/api/products/(\d+)$#', $path, $matches)) {
+        // The (\d+) part of the URL is the product id, captured into $matches[1].
+        $product = getProduct((int)$matches[1]);
+        if ($product === null) {
+            http_response_code(404);
+            echo json_encode(['error' => 'Product not found']);
+        } else {
+            echo json_encode($product);
+        }
     } elseif ($path === '/api/filters') {
         echo json_encode(getFilters());
     } elseif ($path === '/api/search') {
