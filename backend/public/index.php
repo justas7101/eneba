@@ -1,0 +1,35 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../src/Database.php';
+
+// Every response from this API is JSON.
+header('Content-Type: application/json');
+
+// CORS: lets the React dev server (port 5173) call this API (port 8000).
+header('Access-Control-Allow-Origin: http://localhost:5173');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
+header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+
+// Browsers send an OPTIONS "preflight" request first; just answer OK.
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
+
+// Which URL was requested, e.g. "/api/health" (query string removed).
+$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+
+try {
+    if ($path === '/api/health') {
+        db()->query('SELECT 1'); // throws if MySQL is unreachable
+        echo json_encode(['status' => 'ok', 'database' => 'connected']);
+    } else {
+        http_response_code(404);
+        echo json_encode(['error' => 'Not found']);
+    }
+} catch (Throwable $e) {
+    // Catch-all so errors still come back as JSON, not an HTML page.
+    http_response_code(500);
+    echo json_encode(['error' => 'Server error', 'details' => $e->getMessage()]);
+}

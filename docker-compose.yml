@@ -1,0 +1,35 @@
+# Runs MySQL and the PHP backend in containers so we don't install them on the PC.
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: eneba      # created automatically on first start
+      MYSQL_USER: eneba
+      MYSQL_PASSWORD: eneba
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql   # keeps data when the container restarts
+    healthcheck:                 # lets the backend wait until MySQL is ready
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    working_dir: /app
+    volumes:
+      - ./backend:/app           # your code is shared with the container
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: db                # inside Docker, MySQL is reachable by its service name
+    depends_on:
+      db:
+        condition: service_healthy
+    command: php -S 0.0.0.0:8000 -t public public/index.php
+
+volumes:
+  db_data:
