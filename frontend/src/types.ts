@@ -16,3 +16,9 @@ export interface ProductListResponse {
   page: number;
   per_page: number;
 }
+
+// Options for the filter dropdowns (GET /api/filters)
+export interface FiltersResponse {
+  platforms: { id: number; name: string }[];
+  regions: { id: number; name: string }[];
+}

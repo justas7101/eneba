@@ -1,10 +1,8 @@
 import { Link, Route, Routes } from 'react-router-dom';
 import Home from './pages/Home';
+import Store from './pages/Store';
 
-// Placeholder pages; we build the real ones in the next steps.
-function Store() {
-  return <h1>Store</h1>;
-}
+// Placeholder pages; we build the real ones in the next steps.; (deleted function store ?)
 function ProductPage() {
   return <h1>Product page</h1>;
 }
