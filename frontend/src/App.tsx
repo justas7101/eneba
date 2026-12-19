@@ -2,11 +2,9 @@ import { Link, Route, Routes } from 'react-router-dom';
 import Home from './pages/Home';
 import Store from './pages/Store';
 import SearchBox from './components/SearchBox';
+import ProductPage from './pages/ProductPage';
 
-// Placeholder pages; we build the real ones in the next steps.; (deleted function store ?)
-function ProductPage() {
-  return <h1>Product page</h1>;
-}
+// Placeholder pages; we build the real ones in the next steps.; (deleted function store, function product page)
 function NotFound() {
   return <h1>Page not found</h1>;
 }

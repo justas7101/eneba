@@ -34,3 +34,24 @@ export interface SearchSuggestion {
 export interface SearchResponse {
   items: SearchSuggestion[];
 }
+
+// One seller's offer for a product (part of GET /api/products/{id})
+export interface ProductOffer {
+  id: number;
+  price_cents: number;
+  seller_name: string;
+  seller_rating: string; // MySQL DECIMAL arrives as text, e.g. "4.7"
+  platform: string;
+  region: string;
+  stock: number;         // unsold keys left
+}
+
+// A product with all its available offers (cheapest first)
+export interface ProductDetail {
+  id: number;
+  name: string;
+  description: string | null;
+  image_url: string | null;
+  release_year: number;
+  offers: ProductOffer[];
+}
