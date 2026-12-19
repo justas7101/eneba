@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../src/Database.php';
 require __DIR__ . '/../src/products.php';
+require __DIR__ . '/../src/search.php';
 
 // Every response from this API is JSON.
 header('Content-Type: application/json');
@@ -30,6 +31,8 @@ try {
         echo json_encode(listProducts());
     } elseif ($path === '/api/filters') {
         echo json_encode(getFilters());
+    } elseif ($path === '/api/search') {
+        echo json_encode(searchProducts());
     } else {
         http_response_code(404);
         echo json_encode(['error' => 'Not found']);

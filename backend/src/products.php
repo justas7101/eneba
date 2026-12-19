@@ -12,9 +12,12 @@ function listProducts(): array
     $where  = [];
     $params = [];
 
+    $searchIds = []; // ids of products matching the search, best match first
     if (!empty($_GET['search'])) {
-        $where[] = 'p.name LIKE :search';
-        $params['search'] = '%' . $_GET['search'] . '%'; // % = "anything"
+        $searchIds = findProductIds($_GET['search']);
+        // "IN ()" with nothing inside is invalid SQL, so use 0 when nothing matched
+        // (no product has id 0, so the result is correctly empty).
+        $where[] = 'p.id IN (' . ($searchIds ? implode(',', $searchIds) : '0') . ')';
     }
     if (!empty($_GET['platform'])) {
         $where[] = 'o.platform_id = :platform';
@@ -44,7 +47,11 @@ function listProducts(): array
         'name'       => 'p.name ASC',
         'newest'     => 'p.release_year DESC',
     ];
-    $orderBy = $sorts[$_GET['sort'] ?? 'name'] ?? $sorts['name'];
+    // Default order: best search match first when searching, otherwise by name.
+    $defaultOrder = $searchIds
+        ? 'FIELD(p.id, ' . implode(',', $searchIds) . ')'
+        : $sorts['name'];
+    $orderBy = $sorts[$_GET['sort'] ?? ''] ?? $defaultOrder;
 
     // 3) Pagination. (int) casts make these safe to put directly into the SQL.
     $page    = max(1, (int)($_GET['page'] ?? 1));
