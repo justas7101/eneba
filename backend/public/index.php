@@ -4,6 +4,8 @@ declare(strict_types=1);
 require __DIR__ . '/../src/Database.php';
 require __DIR__ . '/../src/products.php';
 require __DIR__ . '/../src/search.php';
+require __DIR__ . '/../src/http.php';
+require __DIR__ . '/../src/auth.php';
 
 // Every response from this API is JSON.
 header('Content-Type: application/json');
@@ -21,6 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 // Which URL was requested, e.g. "/api/health" (query string removed).
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$method = $_SERVER['REQUEST_METHOD']; // GET, POST, ...
 
 try {
     // Simple router: one branch per endpoint.
@@ -42,6 +45,15 @@ try {
         echo json_encode(getFilters());
     } elseif ($path === '/api/search') {
         echo json_encode(searchProducts());
+    } elseif ($method === 'POST' && $path === '/api/register') {
+        echo json_encode(register());
+    } elseif ($method === 'POST' && $path === '/api/login') {
+        echo json_encode(login());
+    } elseif ($method === 'POST' && $path === '/api/logout') {
+        logout();
+        echo json_encode(['ok' => true]);
+    } elseif ($path === '/api/me') {
+        echo json_encode(['user' => requireUser()]);
     } else {
         http_response_code(404);
         echo json_encode(['error' => 'Not found']);

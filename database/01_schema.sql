@@ -48,6 +48,16 @@ CREATE TABLE users (
   created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Login sessions. We store only a SHA-256 hash of each token, never the token
+-- itself, so a leaked database can't be used to sign in as someone.
+CREATE TABLE auth_tokens (
+  id         INT AUTO_INCREMENT PRIMARY KEY,
+  user_id    INT NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE  -- deleting a user removes their tokens
+);
+
 CREATE TABLE orders (
   id          INT AUTO_INCREMENT PRIMARY KEY,
   user_id     INT NOT NULL,
