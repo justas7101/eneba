@@ -10,7 +10,8 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      - db_data:/var/lib/mysql   # keeps data when the container restarts
+      - db_data:/var/lib/mysql                   # keeps data when the container restarts
+      - ./database:/docker-entrypoint-initdb.d   # .sql files here run on first start
     healthcheck:                 # lets the backend wait until MySQL is ready
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
       interval: 5s
