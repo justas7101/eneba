@@ -141,3 +141,45 @@ function getProduct(int $id): ?array
 
     return $product;
 }
+
+// GET /api/offers?ids=1,2,3: current price and stock of specific offers.
+// The cart page uses it, so prices always come from the database.
+function getOffersByIds(): array
+{
+    // "1,2,abc" -> [1, 2]. (int) turns junk like "abc" into 0, which we drop.
+    $ids = array_filter(
+        array_map('intval', explode(',', (string)($_GET['ids'] ?? ''))),
+        fn($id) => $id > 0
+    );
+    $ids = array_slice(array_values(array_unique($ids)), 0, 50); // at most 50 offers
+
+    if (!$ids) {
+        return ['items' => []];
+    }
+
+    // One "?" per id, e.g. "?,?,?". The ids are passed separately to execute(),
+    // so they can't be used for SQL injection.
+    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+
+    // Same stock logic as the product page: unsold keys of the offer.
+    // Offers that don't exist are simply missing from the result.
+    $stmt = db()->prepare(
+        "SELECT o.id, o.product_id, o.price_cents,
+                p.name  AS product_name,
+                s.name  AS seller_name,
+                pl.name AS platform,
+                r.name  AS region,
+                COUNT(k.id) AS stock
+         FROM offers o
+         JOIN products  p  ON p.id  = o.product_id
+         JOIN sellers   s  ON s.id  = o.seller_id
+         JOIN platforms pl ON pl.id = o.platform_id
+         JOIN regions   r  ON r.id  = o.region_id
+         LEFT JOIN game_keys k ON k.offer_id = o.id AND k.order_id IS NULL
+         WHERE o.id IN ($placeholders)
+         GROUP BY o.id"
+    );
+    $stmt->execute($ids);
+
+    return ['items' => $stmt->fetchAll()];
+}

@@ -67,3 +67,21 @@ export interface AuthResponse {
   token: string;
   user: User;
 }
+
+// One cart line as stored in the browser: just which offer and how many.
+export interface CartLine {
+  offer_id: number;
+  quantity: number;
+}
+
+// Live details of an offer in the cart (GET /api/offers?ids=...)
+export interface CartOffer {
+  id: number;
+  product_id: number;
+  product_name: string;
+  seller_name: string;
+  platform: string;
+  region: string;
+  price_cents: number;
+  stock: number;
+}

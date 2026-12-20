@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError, apiGet } from '../api';
 import { formatPrice } from '../format';
-import type { ProductDetail } from '../types';
+import { MAX_QUANTITY, useCart } from '../CartContext';
+import type { ProductDetail, ProductOffer } from '../types';
 
 type Status = 'loading' | 'ready' | 'notfound' | 'error';
 
@@ -91,7 +92,7 @@ export default function ProductPage() {
                   {index === 0 && <span> (Best price)</span>}
                 </td>
                 <td>
-                  <button disabled title="Cart comes in the next steps">Add to cart</button>
+                  <AddToCart offer={offer} />
                 </td>
               </tr>
             ))}
@@ -99,5 +100,18 @@ export default function ProductPage() {
         </table>
       )}
     </div>
+  );
+}
+
+// The button in each offer row. It reads the cart to show how many are already in it.
+function AddToCart({ offer }: { offer: ProductOffer }) {
+  const { lines, add } = useCart();
+  const inCart = lines.find((line) => line.offer_id === offer.id)?.quantity ?? 0;
+  const atLimit = inCart >= Math.min(offer.stock, MAX_QUANTITY); // can't add more
+
+  return (
+    <button onClick={() => add(offer.id)} disabled={atLimit}>
+      {atLimit ? `In cart (${inCart})` : inCart > 0 ? `Add another (${inCart} in cart)` : 'Add to cart'}
+    </button>
   );
 }

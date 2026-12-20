@@ -6,10 +6,15 @@ import AuthPage from './pages/AuthPage';
 import Home from './pages/Home';
 import ProductPage from './pages/ProductPage';
 import Store from './pages/Store';
+import { useCart } from './CartContext';
+import Cart from './pages/Cart';
 
 // Placeholder pages; the real ones come in the next steps.
 function Orders() {
   return <h1>Order history</h1>;
+}
+function Checkout() {
+  return <h1>Checkout</h1>;
 }
 function NotFound() {
   return <h1>Page not found</h1>;
@@ -17,6 +22,7 @@ function NotFound() {
 
 export default function App() {
   const { user, logout } = useAuth();
+  const { count } = useCart();
 
   return (
     <div>
@@ -24,6 +30,7 @@ export default function App() {
         <Link to="/">Home</Link>
         <Link to="/store">Store</Link>
         <SearchBox />
+        <Link to="/cart">Cart ({count})</Link>
 
         {/* The right side of the header depends on whether someone is signed in. */}
         {user ? (
@@ -50,6 +57,8 @@ export default function App() {
           <Route path="/register" element={<AuthPage mode="register" />} />
           {/* Signed-in only: RequireAuth redirects everyone else to /login. */}
           <Route path="/orders" element={<RequireAuth><Orders /></RequireAuth>} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

@@ -43,6 +43,8 @@ try {
         }
     } elseif ($path === '/api/filters') {
         echo json_encode(getFilters());
+    } elseif ($path === '/api/offers') {
+        echo json_encode(getOffersByIds());
     } elseif ($path === '/api/search') {
         echo json_encode(searchProducts());
     } elseif ($method === 'POST' && $path === '/api/register') {
