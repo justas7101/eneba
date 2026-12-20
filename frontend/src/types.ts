@@ -55,3 +55,15 @@ export interface ProductDetail {
   release_year: number;
   offers: ProductOffer[];
 }
+
+// The signed-in user (GET /api/me)
+export interface User {
+  id: number;
+  email: string;
+}
+
+// Answer of POST /api/login and POST /api/register
+export interface AuthResponse {
+  token: string;
+  user: User;
+}
