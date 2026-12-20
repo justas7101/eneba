@@ -9,7 +9,9 @@ function listProducts(): array
     // 1) Build the WHERE conditions from whichever filters were sent.
     //    Values are never pasted into the SQL: we use :placeholders and pass
     //    them separately, which prevents SQL injection.
-    $where  = [];
+    // Only offers that still have at least one unsold key count. Without this,
+    // a sold-out game would stay in the catalog with a price nobody can buy at.
+    $where  = ['EXISTS (SELECT 1 FROM game_keys k WHERE k.offer_id = o.id AND k.order_id IS NULL)'];
     $params = [];
 
     $searchIds = []; // ids of products matching the search, best match first

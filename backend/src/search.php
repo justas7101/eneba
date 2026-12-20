@@ -98,6 +98,7 @@ function searchProducts(): array
          FROM products p
          JOIN offers o ON o.product_id = p.id
          WHERE p.id IN ($idList)
+           AND EXISTS (SELECT 1 FROM game_keys k WHERE k.offer_id = o.id AND k.order_id IS NULL)
          GROUP BY p.id
          ORDER BY FIELD(p.id, $idList)"
     );
