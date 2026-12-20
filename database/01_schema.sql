@@ -69,10 +69,11 @@ CREATE TABLE orders (
 -- Each digital key belongs to one offer. order_id stays NULL until it is sold.
 -- Stock of an offer = number of its keys that have no order yet.
 CREATE TABLE game_keys (
-  id        INT AUTO_INCREMENT PRIMARY KEY,
-  offer_id  INT NOT NULL,
-  key_value VARCHAR(100) NOT NULL,
-  order_id  INT NULL,
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  offer_id    INT NOT NULL,
+  key_value   VARCHAR(100) NOT NULL,
+  order_id    INT NULL,
+  price_cents INT NULL,   -- price paid; filled in when the key is sold, so history survives price changes
   FOREIGN KEY (offer_id) REFERENCES offers(id),
   FOREIGN KEY (order_id) REFERENCES orders(id)
 );

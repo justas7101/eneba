@@ -6,6 +6,7 @@ require __DIR__ . '/../src/products.php';
 require __DIR__ . '/../src/search.php';
 require __DIR__ . '/../src/http.php';
 require __DIR__ . '/../src/auth.php';
+require __DIR__ . '/../src/checkout.php';
 
 // Every response from this API is JSON.
 header('Content-Type: application/json');
@@ -56,6 +57,16 @@ try {
         echo json_encode(['ok' => true]);
     } elseif ($path === '/api/me') {
         echo json_encode(['user' => requireUser()]);
+    } elseif ($method === 'POST' && $path === '/api/checkout') {
+        echo json_encode(checkout());
+    } elseif (preg_match('#^/api/orders/(\d+)$#', $path, $matches)) {
+        $order = getOrder((int)$matches[1]);
+        if ($order === null) {
+            http_response_code(404);
+            echo json_encode(['error' => 'Order not found']);
+        } else {
+            echo json_encode($order);
+        }
     } else {
         http_response_code(404);
         echo json_encode(['error' => 'Not found']);

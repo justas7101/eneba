@@ -85,3 +85,21 @@ export interface CartOffer {
   price_cents: number;
   stock: number;
 }
+
+// One purchased key in an order (part of GET /api/orders/{id})
+export interface OrderItem {
+  key_value: string;
+  price_cents: number;   // price paid for this key
+  product_id: number;
+  product_name: string;
+  platform: string;
+  region: string;
+  seller_name: string;
+}
+
+export interface OrderDetail {
+  id: number;
+  total_cents: number;
+  created_at: string;    // "2026-12-20 10:30:00" in UTC
+  items: OrderItem[];
+}
