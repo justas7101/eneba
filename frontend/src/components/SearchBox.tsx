@@ -68,9 +68,9 @@ export default function SearchBox() {
   const showDropdown = open && text.trim() !== '' && suggestions.length > 0;
 
   return (
-    <form ref={formRef} onSubmit={submit} style={{ position: 'relative', marginLeft: 'auto' }}>
+    <form ref={formRef} onSubmit={submit} className="search">
       <input
-        placeholder="Search games..."
+        placeholder="Search for games..."
         value={text}
         onChange={(e) => {
           setText(e.target.value);
@@ -78,33 +78,20 @@ export default function SearchBox() {
         }}
         onFocus={() => setOpen(true)}
         onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
-        style={{ width: 240 }}
       />
 
       {showDropdown && (
-        <ul
-          style={{
-            position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 10,
-            margin: 0, padding: 0, listStyle: 'none',
-            background: 'white', color: 'black', border: '1px solid #ccc',
-          }}
-        >
+        <ul className="search-results">
           {suggestions.map((item) => (
             <li key={item.id}>
-              <Link
-                to={`/product/${item.id}`}
-                onClick={pickSuggestion}
-                style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: 8, textDecoration: 'none', color: 'inherit' }}
-              >
+              <Link to={`/product/${item.id}`} onClick={pickSuggestion} className="search-item">
                 <span>{item.name}</span>
                 <span>{formatPrice(item.price_cents)}</span>
               </Link>
             </li>
           ))}
-          <li style={{ padding: 8, borderTop: '1px solid #ccc' }}>
-            <button type="submit" style={{ width: '100%' }}>
-              See all results for "{text.trim()}"
-            </button>
+          <li className="search-all">
+            <button type="submit">See all results for "{text.trim()}"</button>
           </li>
         </ul>
       )}

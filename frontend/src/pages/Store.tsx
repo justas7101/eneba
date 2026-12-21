@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { apiGet } from '../api';
-import { formatPrice } from '../format';
+import ProductCard from '../components/ProductCard';
 import type { FiltersResponse, ProductListResponse } from '../types';
 
 const PER_PAGE = 4; // small on purpose, so pagination is visible with few products
@@ -20,6 +20,7 @@ export default function Store() {
   const [searchText, setSearchText] = useState(params.get('search') ?? '');
   const [minText, setMinText] = useState(params.get('min') ?? '');
   const [maxText, setMaxText] = useState(params.get('max') ?? '');
+
   // When the URL's search changes from outside this page (e.g. the header search
   // box), keep the Store's own search input in sync with it.
   const urlSearch = params.get('search') ?? '';
@@ -104,80 +105,97 @@ export default function Store() {
 
   return (
     <div>
-      <h1>Store</h1>
+      <h1>All games</h1>
 
-      {/* ---- Filters ---- */}
-      <form onSubmit={applyForm} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-        <input
-          placeholder="Search games..."
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-        />
+      <div className="store">
+        {/* ---- Filter sidebar ---- */}
+        <form className="filters" onSubmit={applyForm}>
+          <label className="filter-box">
+            <span className="filter-title">Search</span>
+            <input
+              placeholder="Name of a game"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+            />
+          </label>
 
-        <select value={params.get('platform') ?? ''} onChange={(e) => setParam('platform', e.target.value)}>
-          <option value="">All platforms</option>
-          {filters?.platforms.map((p) => (
-            <option key={p.id} value={p.id}>{p.name}</option>
-          ))}
-        </select>
-
-        <select value={params.get('region') ?? ''} onChange={(e) => setParam('region', e.target.value)}>
-          <option value="">All regions</option>
-          {filters?.regions.map((r) => (
-            <option key={r.id} value={r.id}>{r.name}</option>
-          ))}
-        </select>
-
-        <input type="number" min="0" placeholder="Min €" style={{ width: 80 }}
-          value={minText} onChange={(e) => setMinText(e.target.value)} />
-        <input type="number" min="0" placeholder="Max €" style={{ width: 80 }}
-          value={maxText} onChange={(e) => setMaxText(e.target.value)} />
-
-        <button type="submit">Apply</button>
-        <button type="button" onClick={reset}>Reset</button>
-
-        <select value={params.get('sort') ?? ''} onChange={(e) => setParam('sort', e.target.value)}>
-          <option value="">Sort: A to Z</option>
-          <option value="price_asc">Price: low to high</option>
-          <option value="price_desc">Price: high to low</option>
-          <option value="newest">Newest</option>
-        </select>
-      </form>
-
-      {/* ---- Results ---- */}
-      {error && <p>{error}</p>}
-      {loading && !result && <p>Loading...</p>}
-      {result && (
-        <>
-          <p>{result.total} products {loading && '(updating...)'}</p>
-
-          {result.items.length === 0 ? (
-            <p>No products found. Try changing the filters.</p>
-          ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16 }}>
-              {result.items.map((product) => (
-                <Link key={product.id} to={`/product/${product.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-                  <div style={{ border: '1px solid #ccc', borderRadius: 8, padding: 12 }}>
-                    {/* Placeholder until we have cover images */}
-                    <div style={{ height: 100, background: '#ddd', borderRadius: 4 }} />
-                    <h3>{product.name}</h3>
-                    <p>{product.release_year}</p>
-                    <p><strong>From {formatPrice(product.price_cents)}</strong></p>
-                    <p>{product.offer_count} offer(s)</p>
-                  </div>
-                </Link>
+          <label className="filter-box">
+            <span className="filter-title">Platform</span>
+            <select value={params.get('platform') ?? ''} onChange={(e) => setParam('platform', e.target.value)}>
+              <option value="">All platforms</option>
+              {filters?.platforms.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
               ))}
-            </div>
-          )}
+            </select>
+          </label>
 
-          {/* ---- Pagination ---- */}
-          <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
-            <button disabled={page <= 1} onClick={() => setParam('page', String(page - 1))}>Previous</button>
-            <span>Page {page} of {totalPages}</span>
-            <button disabled={page >= totalPages} onClick={() => setParam('page', String(page + 1))}>Next</button>
+          <label className="filter-box">
+            <span className="filter-title">Region</span>
+            <select value={params.get('region') ?? ''} onChange={(e) => setParam('region', e.target.value)}>
+              <option value="">All regions</option>
+              {filters?.regions.map((r) => (
+                <option key={r.id} value={r.id}>{r.name}</option>
+              ))}
+            </select>
+          </label>
+
+          <div className="filter-box">
+            <span className="filter-title">Price range (EUR)</span>
+            <div className="price-row">
+              <input type="number" min="0" placeholder="Min" aria-label="Minimum price in euros"
+                value={minText} onChange={(e) => setMinText(e.target.value)} />
+              <input type="number" min="0" placeholder="Max" aria-label="Maximum price in euros"
+                value={maxText} onChange={(e) => setMaxText(e.target.value)} />
+            </div>
           </div>
-        </>
-      )}
+
+          <div className="filter-box filter-actions">
+            <button type="submit">Apply</button>
+            <button type="button" onClick={reset}>Reset</button>
+          </div>
+        </form>
+
+        {/* ---- Results ---- */}
+        <section>
+          <div className="results-bar">
+            <span>
+              {result && `Results found: ${result.total}`}
+              {loading && result && ' (updating...)'}
+            </span>
+
+            <select aria-label="Sort" value={params.get('sort') ?? ''} onChange={(e) => setParam('sort', e.target.value)}>
+              <option value="">Sort: A to Z</option>
+              <option value="price_asc">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
+              <option value="newest">Newest</option>
+            </select>
+          </div>
+
+          {error && <p>{error}</p>}
+          {loading && !result && <p className="muted">Loading...</p>}
+
+          {result && (
+            <>
+              {result.items.length === 0 ? (
+                <p>No products found. Try changing the filters.</p>
+              ) : (
+                <div className="product-grid">
+                  {result.items.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+              )}
+
+              {/* ---- Pagination ---- */}
+              <div className="pagination">
+                <button disabled={page <= 1} onClick={() => setParam('page', String(page - 1))}>Previous</button>
+                <span>Page {page} of {totalPages}</span>
+                <button disabled={page >= totalPages} onClick={() => setParam('page', String(page + 1))}>Next</button>
+              </div>
+            </>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
