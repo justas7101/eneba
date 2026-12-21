@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+  <rect width="600" height="800" fill="#0b0b14"/>
+  <!-- diagonal neon stripes -->
+  <polygon points="0,520 600,300 600,380 0,600" fill="#fcee0a"/>
+  <polygon points="0,620 600,400 600,430 0,650" fill="#ff2a6d"/>
+  <polygon points="0,660 600,440 600,455 0,675" fill="#05d9e8"/>
+  <text x="300" y="190" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="84" fill="#fcee0a">CYBERPUNK</text>
+  <text x="300" y="290" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="96" fill="#ffffff">2077</text>
+</svg>

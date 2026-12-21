@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a0606"/>
+      <stop offset="1" stop-color="#0a0000"/>
+    </linearGradient>
+    <linearGradient id="fire" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ff3d00"/>
+      <stop offset="1" stop-color="#ffd54f"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <!-- a flame shape: curves go up to a point and back down -->
+  <path d="M300 120 C380 240 450 300 450 420 C450 520 380 580 300 580 C220 580 150 520 150 420 C150 340 210 300 240 230 C260 280 280 290 300 120 Z" fill="url(#fire)"/>
+  <circle cx="300" cy="430" r="60" fill="#0a0000" opacity="0.5"/>
+  <text x="300" y="700" text-anchor="middle" font-family="Georgia, serif" font-size="84" letter-spacing="10" fill="#ffd54f">HADES</text>
+</svg>

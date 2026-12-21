@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3a3a"/>
+      <stop offset="1" stop-color="#0d0d0d"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <circle cx="300" cy="300" r="130" fill="#b3171f"/>
+  <!-- dark mountains in front of the red moon -->
+  <polygon points="0,520 140,320 260,460 360,290 480,430 600,340 600,800 0,800" fill="#0b0b0b"/>
+  <text x="300" y="640" text-anchor="middle" font-family="Georgia, serif" font-size="56" letter-spacing="6" fill="#e8e8e8">THE WITCHER</text>
+  <text x="300" y="700" text-anchor="middle" font-family="Georgia, serif" font-size="30" letter-spacing="10" fill="#b3171f">3 · WILD HUNT</text>
+</svg>
