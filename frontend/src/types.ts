@@ -112,3 +112,23 @@ export interface OrderSummary {
   item_count: number;   // number of keys in the order
   products: string[];   // distinct game names
 }
+
+// A homepage banner (GET /api/home/banners)
+export interface Banner {
+  id: number;
+  title: string;
+  subtitle: string | null;
+  link_url: string;          // a path inside the app, e.g. "/store"
+}
+
+// A product tile in a homepage block. Best sellers fill `sold`;
+// deals fill `list_price_cents` and `discount_percent`.
+export interface HomeProduct {
+  id: number;
+  name: string;
+  image_url: string | null;
+  price_cents: number;       // cheapest in-stock offer
+  sold?: number;
+  list_price_cents?: number;
+  discount_percent?: number;
+}

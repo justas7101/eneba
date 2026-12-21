@@ -7,6 +7,7 @@ require __DIR__ . '/../src/search.php';
 require __DIR__ . '/../src/http.php';
 require __DIR__ . '/../src/auth.php';
 require __DIR__ . '/../src/checkout.php';
+require __DIR__ . '/../src/home.php';
 
 // Every response from this API is JSON.
 header('Content-Type: application/json');
@@ -69,6 +70,12 @@ try {
         } else {
             echo json_encode($order);
         }
+    } elseif ($path === '/api/home/banners') {
+        echo json_encode(getBanners());
+    } elseif ($path === '/api/home/best-sellers') {
+        echo json_encode(getBestSellers());
+    } elseif ($path === '/api/home/deals') {
+        echo json_encode(getDeals());
     } else {
         http_response_code(404);
         echo json_encode(['error' => 'Not found']);
