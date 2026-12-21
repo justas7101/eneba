@@ -36,24 +36,23 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   }
 
   return (
-    <div style={{ maxWidth: 360 }}>
-      <h1>{isLogin ? 'Log in' : 'Create account'}</h1>
+    <div className="auth-box">
+      <form onSubmit={submit} className="panel form-stack">
+        <h1 style={{ margin: 0 }}>{isLogin ? 'Log in' : 'Create account'}</h1>
 
-      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <label>
-          Email
+        <label className="field">
+          <span>Email</span>
           <input
             type="email"
             required
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            style={{ display: 'block', width: '100%' }}
           />
         </label>
 
-        <label>
-          Password {!isLogin && '(at least 8 characters)'}
+        <label className="field">
+          <span>Password {!isLogin && '(at least 8 characters)'}</span>
           <input
             type="password"
             required
@@ -61,24 +60,23 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             autoComplete={isLogin ? 'current-password' : 'new-password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            style={{ display: 'block', width: '100%' }}
           />
         </label>
 
-        {error && <p role="alert" style={{ color: 'crimson', margin: 0 }}>{error}</p>}
+        {error && <p role="alert" className="error">{error}</p>}
 
         <button type="submit" disabled={busy}>
           {busy ? 'Please wait...' : isLogin ? 'Log in' : 'Register'}
         </button>
-      </form>
 
-      <p>
-        {isLogin ? (
-          <>No account yet? <Link to="/register" state={location.state}>Register</Link></>
-        ) : (
-          <>Already have an account? <Link to="/login" state={location.state}>Log in</Link></>
-        )}
-      </p>
+        <p style={{ margin: 0 }}>
+          {isLogin ? (
+            <>No account yet? <Link to="/register" state={location.state}>Register</Link></>
+          ) : (
+            <>Already have an account? <Link to="/login" state={location.state}>Log in</Link></>
+          )}
+        </p>
+      </form>
     </div>
   );
 }

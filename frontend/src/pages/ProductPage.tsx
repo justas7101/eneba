@@ -1,11 +1,50 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, apiGet } from '../api';
-import { formatPrice } from '../format';
 import { MAX_QUANTITY, useCart } from '../CartContext';
+import { coverGradient, discountPercent, formatPrice } from '../format';
 import type { ProductDetail, ProductOffer } from '../types';
 
 type Status = 'loading' | 'ready' | 'notfound' | 'error';
+
+// The price of an offer, with the normal price crossed out when there is a discount.
+function PriceTag({ priceCents, listPrice }: { priceCents: number; listPrice: number | null }) {
+  const discount = discountPercent(listPrice, priceCents);
+  return (
+    <div className="price-tag">
+      {discount > 0 && listPrice !== null && (
+        <span className="price-old">
+          <s>{formatPrice(listPrice)}</s> <span className="card-discount">-{discount}%</span>
+        </span>
+      )}
+      <span className="price-big">{formatPrice(priceCents)}</span>
+    </div>
+  );
+}
+
+// "Buy now" and "Add to cart" for one offer. Used by the buy box and by every offer row.
+function OfferButtons({ offer }: { offer: ProductOffer }) {
+  const { lines, add } = useCart();
+  const navigate = useNavigate();
+
+  const inCart = lines.find((line) => line.offer_id === offer.id)?.quantity ?? 0;
+  const atLimit = inCart >= Math.min(offer.stock, MAX_QUANTITY); // can't add more
+
+  // Buy now: make sure the offer is in the cart (once), then go to the cart.
+  function buyNow() {
+    if (inCart === 0) add(offer.id);
+    navigate('/cart');
+  }
+
+  return (
+    <div className="offer-buttons">
+      <button className="btn-primary" onClick={buyNow}>Buy now</button>
+      <button onClick={() => add(offer.id)} disabled={atLimit}>
+        {atLimit ? `In cart (${inCart})` : inCart > 0 ? `+1 (${inCart} in cart)` : 'Add to cart'}
+      </button>
+    </div>
+  );
+}
 
 export default function ProductPage() {
   const { id } = useParams(); // the ":id" part of /product/:id
@@ -34,7 +73,7 @@ export default function ProductPage() {
     };
   }, [id]);
 
-  if (status === 'loading') return <p>Loading...</p>;
+  if (status === 'loading') return <p className="muted">Loading...</p>;
   if (status === 'notfound') {
     return (
       <div>
@@ -43,75 +82,92 @@ export default function ProductPage() {
       </div>
     );
   }
-  if (status === 'error' || !product) return <p>Could not load this product.</p>;
+  if (status === 'error' || !product) return <p className="error">Could not load this product.</p>;
+
+  const { offers } = product;
+  const featured = offers[0]; // offers arrive sorted by price, so the first is the cheapest
+
+  // Which platforms and regions this game is sold for, without repeats.
+  const platforms = Array.from(new Set(offers.map((o) => o.platform))).join(', ');
+  const regions = Array.from(new Set(offers.map((o) => o.region))).join(', ');
 
   return (
     <div>
       <p><Link to="/store">&larr; Back to the store</Link></p>
 
-      {/* ---- Product details ---- */}
-      <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
-        {/* Placeholder until we have cover images */}
-        <div style={{ width: 260, height: 340, background: '#ddd', borderRadius: 8 }} />
-        <div style={{ flex: 1, minWidth: 260 }}>
-          <h1>{product.name}</h1>
-          <p>Released: {product.release_year}</p>
-          <p>{product.description}</p>
+      <div className="product-layout">
+        {/* ---- Left: cover, details and all offers ---- */}
+        <div>
+          <div className="product-top">
+            <div className="product-cover" style={{ background: coverGradient(product.id) }}>
+              {product.image_url ? <img src={product.image_url} alt={product.name} /> : <span>{product.name}</span>}
+            </div>
+
+            <div>
+              <h1>{product.name}</h1>
+              <div className="info-grid">
+                <div className="info-item">
+                  <strong>{regions || 'No region yet'}</strong>
+                  <span>Region</span>
+                </div>
+                <div className="info-item">
+                  <strong>{platforms || 'No platform yet'}</strong>
+                  <span>Platform</span>
+                </div>
+                <div className="info-item">
+                  <strong>Digital key</strong>
+                  <span>Delivered right after payment</span>
+                </div>
+                <div className="info-item">
+                  <strong>{product.release_year}</strong>
+                  <span>Release year</span>
+                </div>
+              </div>
+              <p className="product-description">{product.description}</p>
+            </div>
+          </div>
+
+          <h2>Offers ({offers.length})</h2>
+          {offers.length === 0 ? (
+            <p>No offers available right now.</p>
+          ) : (
+            <div className="offer-list">
+              {offers.map((offer, index) => (
+                <div key={offer.id} className={index === 0 ? 'offer-row best' : 'offer-row'}>
+                  <span className="avatar">{offer.seller_name.charAt(0)}</span>
+
+                  <div className="offer-seller">
+                    <strong>
+                      {offer.seller_name}
+                      {index === 0 && <span className="best-tag">Best price</span>}
+                    </strong>
+                    <small>
+                      <span className="rating">★ {Number(offer.seller_rating).toFixed(1)}</span>
+                      {' · '}{offer.platform} · {offer.region} · {offer.stock} in stock
+                    </small>
+                  </div>
+
+                  <PriceTag priceCents={offer.price_cents} listPrice={product.list_price_cents} />
+                  <OfferButtons offer={offer} />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
+
+        {/* ---- Right: the featured (cheapest) offer ---- */}
+        {featured && (
+          <aside className="buy-box">
+            <span className="buy-label">FEATURED OFFER</span>
+            <PriceTag priceCents={featured.price_cents} listPrice={product.list_price_cents} />
+            <p className="muted" style={{ margin: '8px 0 0' }}>
+              Sold by {featured.seller_name} · {featured.platform} · {featured.region}
+            </p>
+            <OfferButtons offer={featured} />
+            {offers.length > 1 && <p className="buy-more">+{offers.length - 1} more offers below</p>}
+          </aside>
+        )}
       </div>
-
-      {/* ---- Offers from sellers ---- */}
-      <h2>Offers ({product.offers.length})</h2>
-
-      {product.offers.length === 0 ? (
-        <p>No offers available right now.</p>
-      ) : (
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ textAlign: 'left', borderBottom: '2px solid #ccc' }}>
-              <th>Seller</th>
-              <th>Platform</th>
-              <th>Region</th>
-              <th>In stock</th>
-              <th>Price</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {product.offers.map((offer, index) => (
-              <tr key={offer.id} style={{ borderBottom: '1px solid #ddd' }}>
-                <td style={{ padding: '8px 0' }}>
-                  {offer.seller_name} ({Number(offer.seller_rating).toFixed(1)}/5)
-                </td>
-                <td>{offer.platform}</td>
-                <td>{offer.region}</td>
-                <td>{offer.stock}</td>
-                <td>
-                  <strong>{formatPrice(offer.price_cents)}</strong>
-                  {/* Offers arrive sorted by price, so the first one is the cheapest. */}
-                  {index === 0 && <span> (Best price)</span>}
-                </td>
-                <td>
-                  <AddToCart offer={offer} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
     </div>
-  );
-}
-
-// The button in each offer row. It reads the cart to show how many are already in it.
-function AddToCart({ offer }: { offer: ProductOffer }) {
-  const { lines, add } = useCart();
-  const inCart = lines.find((line) => line.offer_id === offer.id)?.quantity ?? 0;
-  const atLimit = inCart >= Math.min(offer.stock, MAX_QUANTITY); // can't add more
-
-  return (
-    <button onClick={() => add(offer.id)} disabled={atLimit}>
-      {atLimit ? `In cart (${inCart})` : inCart > 0 ? `Add another (${inCart} in cart)` : 'Add to cart'}
-    </button>
   );
 }

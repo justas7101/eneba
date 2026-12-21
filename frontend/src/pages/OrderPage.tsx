@@ -6,6 +6,23 @@ import type { OrderDetail } from '../types';
 
 type Status = 'loading' | 'ready' | 'notfound' | 'error';
 
+// Copies a key to the clipboard and briefly says "Copied!".
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // clipboard blocked by the browser: the key is still visible to copy by hand
+    }
+  }
+
+  return <button onClick={copy}>{copied ? 'Copied!' : 'Copy'}</button>;
+}
+
 export default function OrderPage() {
   const { id } = useParams();
   const location = useLocation();
@@ -35,7 +52,7 @@ export default function OrderPage() {
     };
   }, [id]);
 
-  if (status === 'loading') return <p>Loading...</p>;
+  if (status === 'loading') return <p className="muted">Loading...</p>;
   if (status === 'notfound') {
     return (
       <div>
@@ -44,24 +61,25 @@ export default function OrderPage() {
       </div>
     );
   }
-  if (status === 'error' || !order) return <p>Could not load this order.</p>;
+  if (status === 'error' || !order) return <p className="error">Could not load this order.</p>;
 
   return (
     <div>
-      {justPaid && <p><strong>Thank you! Your payment was successful.</strong></p>}
+      {justPaid && <p className="notice">Thank you! Your payment was successful.</p>}
 
       <h1>Order #{order.id}</h1>
-      <p>Placed on {formatDate(order.created_at)}</p>
+      <p className="muted">Placed on {formatDate(order.created_at)}</p>
 
       {order.items.map((item) => (
-        <div key={item.key_value} style={{ border: '1px solid #ccc', borderRadius: 8, padding: 12, marginBottom: 12 }}>
+        <div key={item.key_value} className="key-card">
           <strong><Link to={`/product/${item.product_id}`}>{item.product_name}</Link></strong>
-          <br />
-          <small>{item.platform} · {item.region} · sold by {item.seller_name}</small>
-          <p style={{ margin: '8px 0 0' }}>
-            Your key: <code style={{ fontSize: '1.1em' }}>{item.key_value}</code>
-            {' '}({formatPrice(item.price_cents)})
-          </p>
+          <div className="muted">{item.platform} · {item.region} · sold by {item.seller_name}</div>
+
+          <div className="key-row">
+            <code className="key-value">{item.key_value}</code>
+            <CopyButton text={item.key_value} />
+            <span className="muted">{formatPrice(item.price_cents)}</span>
+          </div>
         </div>
       ))}
 

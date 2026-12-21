@@ -17,17 +17,17 @@ export default function Checkout() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (loadError) return <p>{loadError}</p>;
+  if (loadError) return <p className="error">{loadError}</p>;
   if (lines.length === 0) {
     return (
       <div>
         <h1>Checkout</h1>
         <p>Your cart is empty.</p>
-        <Link to="/store">Browse the store</Link>
+        <Link to="/store" className="btn-primary">Browse the store</Link>
       </div>
     );
   }
-  if (!offers) return <p>Loading...</p>;
+  if (!offers) return <p className="muted">Loading...</p>;
 
   // Pair every cart line with its live offer details.
   const rows = lines.map((line) => ({
@@ -64,76 +64,84 @@ export default function Checkout() {
     <div>
       <h1>Checkout</h1>
 
-      {/* ---- Order summary ---- */}
-      <ul>
-        {rows.map(({ line, offer }) => (
-          <li key={line.offer_id}>
-            {offer
-              ? `${line.quantity} × ${offer.product_name} (${offer.platform}, ${offer.region}) — ${formatPrice(offer.price_cents * line.quantity)}`
-              : 'An item in your cart is no longer available'}
-          </li>
-        ))}
-      </ul>
-      <h2>Total: {formatPrice(total)}</h2>
+      <div className="cart-layout">
+        {/* ---- Left: payment form (simulated) ---- */}
+        <form onSubmit={pay} className="panel form-stack">
+          <h2>Payment</h2>
+          <p className="muted" style={{ margin: 0 }}>
+            Test mode, no real money. Card <code>4242 4242 4242 4242</code> succeeds,{' '}
+            <code>4000 0000 0000 0002</code> is declined. Use any future expiry date and any 3-digit code.
+          </p>
 
-      {problem && (
-        <p role="alert" style={{ color: 'crimson' }}>
-          Some items are no longer available in this quantity. <Link to="/cart">Review your cart</Link>
-        </p>
-      )}
+          <label className="field">
+            <span>Card number</span>
+            <input
+              required
+              inputMode="numeric"
+              autoComplete="cc-number"
+              placeholder="4242 4242 4242 4242"
+              value={number}
+              onChange={(e) => setNumber(e.target.value)}
+            />
+          </label>
 
-      {/* ---- Payment (simulated) ---- */}
-      <h2>Payment</h2>
-      <p>
-        <small>
-          Test mode, no real money. Card <code>4242 4242 4242 4242</code> succeeds,
-          <code> 4000 0000 0000 0002</code> is declined. Use any future expiry date and any 3-digit code.
-        </small>
-      </p>
+          <div className="two-cols">
+            <label className="field">
+              <span>Expiry (MM/YY)</span>
+              <input
+                required
+                autoComplete="cc-exp"
+                placeholder="12/30"
+                value={expiry}
+                onChange={(e) => setExpiry(e.target.value)}
+              />
+            </label>
+            <label className="field">
+              <span>Security code</span>
+              <input
+                required
+                inputMode="numeric"
+                autoComplete="cc-csc"
+                placeholder="123"
+                value={cvc}
+                onChange={(e) => setCvc(e.target.value)}
+              />
+            </label>
+          </div>
 
-      <form onSubmit={pay} style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 360 }}>
-        <label>
-          Card number
-          <input
-            required
-            inputMode="numeric"
-            autoComplete="cc-number"
-            placeholder="4242 4242 4242 4242"
-            value={number}
-            onChange={(e) => setNumber(e.target.value)}
-            style={{ display: 'block', width: '100%' }}
-          />
-        </label>
-        <label>
-          Expiry (MM/YY)
-          <input
-            required
-            autoComplete="cc-exp"
-            placeholder="12/30"
-            value={expiry}
-            onChange={(e) => setExpiry(e.target.value)}
-            style={{ display: 'block', width: '100%' }}
-          />
-        </label>
-        <label>
-          Security code
-          <input
-            required
-            inputMode="numeric"
-            autoComplete="cc-csc"
-            placeholder="123"
-            value={cvc}
-            onChange={(e) => setCvc(e.target.value)}
-            style={{ display: 'block', width: '100%' }}
-          />
-        </label>
+          {error && <p role="alert" className="error">{error}</p>}
 
-        {error && <p role="alert" style={{ color: 'crimson', margin: 0 }}>{error}</p>}
+          <button type="submit" disabled={busy || problem}>
+            {busy ? 'Processing...' : `Pay ${formatPrice(total)}`}
+          </button>
+        </form>
 
-        <button type="submit" disabled={busy || problem}>
-          {busy ? 'Processing...' : `Pay ${formatPrice(total)}`}
-        </button>
-      </form>
+        {/* ---- Right: order summary ---- */}
+        <aside className="summary">
+          <h2>Order summary</h2>
+
+          {rows.map(({ line, offer }) => (
+            <div key={line.offer_id} className="summary-row">
+              {offer ? (
+                <>
+                  <span>{line.quantity} × {offer.product_name}</span>
+                  <span>{formatPrice(offer.price_cents * line.quantity)}</span>
+                </>
+              ) : (
+                <span>An item in your cart is no longer available</span>
+              )}
+            </div>
+          ))}
+
+          <div className="summary-row summary-total"><span>Total</span><span>{formatPrice(total)}</span></div>
+
+          {problem && (
+            <p role="alert" className="error">
+              Some items are no longer available in this quantity. <Link to="/cart">Review your cart</Link>
+            </p>
+          )}
+        </aside>
+      </div>
     </div>
   );
 }

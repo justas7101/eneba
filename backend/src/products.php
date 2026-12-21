@@ -108,7 +108,7 @@ function getFilters(): array
 function getProduct(int $id): ?array
 {
     $stmt = db()->prepare(
-        'SELECT id, name, description, image_url, release_year
+        'SELECT id, name, description, image_url, release_year, list_price_cents
          FROM products WHERE id = :id'
     );
     $stmt->execute(['id' => $id]);

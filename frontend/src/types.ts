@@ -53,6 +53,7 @@ export interface ProductDetail {
   description: string | null;
   image_url: string | null;
   release_year: number;
+  list_price_cents: number | null;   // the game's normal price, for showing discounts
   offers: ProductOffer[];
 }
 

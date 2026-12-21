@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { formatPrice } from '../format';
+import { coverGradient, formatPrice } from '../format';
 
 // The fields a card can show. The Store fills `offer_count`, best sellers fill `sold`,
 // deals fill the two discount fields. Whatever is missing is simply not shown.
@@ -16,9 +16,9 @@ interface CardProduct {
 
 export default function ProductCard({ product }: { product: CardProduct }) {
   // No cover images yet, so every card gets its own gradient. The hue comes from the
-  // product id, so a game always keeps the same color.
-  const hue = (product.id * 67) % 360;
-  const gradient = `linear-gradient(160deg, hsl(${hue} 55% 38%), hsl(${(hue + 50) % 360} 60% 18%))`;
+  
+  // No cover images yet, so every card gets a gradient made from its product id.
+  const gradient = coverGradient(product.id);
 
   return (
     <Link to={`/product/${product.id}`} className="card">

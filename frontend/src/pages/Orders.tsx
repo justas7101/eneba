@@ -23,15 +23,15 @@ export default function Orders() {
     };
   }, []);
 
-  if (error) return <p>{error}</p>;
-  if (!orders) return <p>Loading...</p>;
+  if (error) return <p className="error">{error}</p>;
+  if (!orders) return <p className="muted">Loading...</p>;
 
   if (orders.length === 0) {
     return (
       <div>
         <h1>My orders</h1>
         <p>You haven't bought anything yet.</p>
-        <Link to="/store">Browse the store</Link>
+        <Link to="/store" className="btn-primary">Browse the store</Link>
       </div>
     );
   }
@@ -41,19 +41,13 @@ export default function Orders() {
       <h1>My orders</h1>
 
       {orders.map((order) => (
-        <Link
-          key={order.id}
-          to={`/orders/${order.id}`}
-          style={{ display: 'block', textDecoration: 'none', color: 'inherit', marginBottom: 12 }}
-        >
-          <div style={{ border: '1px solid #ccc', borderRadius: 8, padding: 12 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <strong>Order #{order.id}</strong>
-              <strong>{formatPrice(order.total_cents)}</strong>
-            </div>
-            <small>{formatDate(order.created_at)} · {order.item_count} key(s)</small>
-            <p style={{ margin: '8px 0 0' }}>{order.products.join(', ')}</p>
+        <Link key={order.id} to={`/orders/${order.id}`} className="order-card">
+          <div className="order-card-top">
+            <strong>Order #{order.id}</strong>
+            <strong>{formatPrice(order.total_cents)}</strong>
           </div>
+          <div className="muted">{formatDate(order.created_at)} · {order.item_count} key(s)</div>
+          <p>{order.products.join(', ')}</p>
         </Link>
       ))}
     </div>
