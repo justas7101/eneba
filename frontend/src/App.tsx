@@ -10,11 +10,9 @@ import { useCart } from './CartContext';
 import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import OrderPage from './pages/OrderPage';
+import Orders from './pages/Orders';
 
 // Placeholder pages; the real ones come in the next steps.
-function Orders() {
-  return <h1>Order history</h1>;
-}
 
 function NotFound() {
   return <h1>Page not found</h1>;

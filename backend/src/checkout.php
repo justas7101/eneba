@@ -197,3 +197,35 @@ function getOrder(int $orderId): ?array
 
     return $order;
 }
+
+// GET /api/orders: the signed-in user's past orders, newest first.
+function listOrders(): array
+{
+    $user = requireUser();
+
+    // One row per order. COUNT(k.id) = number of keys bought; GROUP_CONCAT joins
+    // the distinct game names, e.g. "Elden Ring||Hades" ("||" can't appear in a name).
+    $stmt = db()->prepare(
+        "SELECT o.id, o.total_cents, o.created_at,
+                COUNT(k.id) AS item_count,
+                GROUP_CONCAT(DISTINCT p.name ORDER BY p.name SEPARATOR '||') AS products
+         FROM orders o
+         JOIN game_keys k ON k.order_id = o.id
+         JOIN offers    f ON f.id = k.offer_id
+         JOIN products  p ON p.id = f.product_id
+         WHERE o.user_id = :user
+         GROUP BY o.id
+         ORDER BY o.id DESC
+         LIMIT 50"
+    );
+    $stmt->execute(['user' => $user['id']]);
+    $orders = $stmt->fetchAll();
+
+    // Turn "Elden Ring||Hades" into ["Elden Ring", "Hades"].
+    foreach ($orders as &$order) {
+        $order['products'] = explode('||', $order['products']);
+    }
+    unset($order); // good habit after a foreach by reference
+
+    return ['items' => $orders];
+}

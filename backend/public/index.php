@@ -59,6 +59,8 @@ try {
         echo json_encode(['user' => requireUser()]);
     } elseif ($method === 'POST' && $path === '/api/checkout') {
         echo json_encode(checkout());
+    } elseif ($path === '/api/orders') {
+        echo json_encode(listOrders());
     } elseif (preg_match('#^/api/orders/(\d+)$#', $path, $matches)) {
         $order = getOrder((int)$matches[1]);
         if ($order === null) {

@@ -103,3 +103,12 @@ export interface OrderDetail {
   created_at: string;    // "2026-12-20 10:30:00" in UTC
   items: OrderItem[];
 }
+
+// One row in the order history (GET /api/orders)
+export interface OrderSummary {
+  id: number;
+  total_cents: number;
+  created_at: string;
+  item_count: number;   // number of keys in the order
+  products: string[];   // distinct game names
+}
