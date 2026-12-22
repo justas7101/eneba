@@ -12,8 +12,10 @@ require __DIR__ . '/../src/home.php';
 // Every response from this API is JSON.
 header('Content-Type: application/json');
 
-// CORS: lets the React dev server (port 5173) call this API (port 8000).
-header('Access-Control-Allow-Origin: http://localhost:5173');
+// CORS: tells browsers which website may call this API. Locally that is the React dev
+// server; in production it is the deployed frontend (set through CORS_ORIGIN).
+$config = require __DIR__ . '/../config.php';
+header('Access-Control-Allow-Origin: ' . $config['cors_origin']);
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 
