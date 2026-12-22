@@ -1,0 +1,12 @@
+# Points the local backend at the cloud database instead of the local MySQL container.
+# Values come from the git-ignored .env file. Use it like this:
+#   docker compose -f docker-compose.yml -f docker-compose.tidb.yml up -d backend
+services:
+  backend:
+    environment:
+      DB_HOST: ${TIDB_HOST}
+      DB_PORT: ${TIDB_PORT}
+      DB_NAME: ${TIDB_DB}
+      DB_USER: ${TIDB_USER}
+      DB_PASS: ${TIDB_PASSWORD}
+      DB_SSL_CA: /etc/ssl/certs/ca-certificates.crt   # the system's trusted certificates

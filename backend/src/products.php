@@ -133,7 +133,7 @@ function getProduct(int $id): ?array
          JOIN regions   r  ON r.id  = o.region_id
          LEFT JOIN game_keys k ON k.offer_id = o.id AND k.order_id IS NULL
          WHERE o.product_id = :id
-         GROUP BY o.id
+         GROUP BY o.id, o.price_cents, s.name, s.rating, pl.name, r.name
          HAVING stock > 0
          ORDER BY o.price_cents, o.id'
     );
@@ -179,7 +179,7 @@ function getOffersByIds(): array
          JOIN regions   r  ON r.id  = o.region_id
          LEFT JOIN game_keys k ON k.offer_id = o.id AND k.order_id IS NULL
          WHERE o.id IN ($placeholders)
-         GROUP BY o.id"
+         GROUP BY o.id, o.product_id, o.price_cents, p.name, s.name, pl.name, r.name"
     );
     $stmt->execute($ids);
 

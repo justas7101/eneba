@@ -1,19 +1,21 @@
-INSERT INTO platforms (name) VALUES
-  ('Steam'), ('Xbox'), ('PlayStation'), ('Nintendo'), ('EA App');
+-- Ids are written out on purpose: later files (and the app's tests) rely on them,
+-- so they must not depend on how a particular database hands out AUTO_INCREMENT values.
+INSERT INTO platforms (id, name) VALUES
+  (1, 'Steam'), (2, 'Xbox'), (3, 'PlayStation'), (4, 'Nintendo'), (5, 'EA App');
 
-INSERT INTO regions (name) VALUES
-  ('Global'), ('Europe'), ('United States');
+INSERT INTO regions (id, name) VALUES
+  (1, 'Global'), (2, 'Europe'), (3, 'United States');
 
-INSERT INTO sellers (name, rating) VALUES
-  ('KeyMaster', 4.9), ('GameVault', 4.7), ('PixelDeals', 4.5), ('CheapKeys', 4.2);
+INSERT INTO sellers (id, name, rating) VALUES
+  (1, 'KeyMaster', 4.9), (2, 'GameVault', 4.7), (3, 'PixelDeals', 4.5), (4, 'CheapKeys', 4.2);
 
-INSERT INTO products (name, description, release_year) VALUES
-  ('Elden Ring', 'An open-world action RPG from FromSoftware.', 2022),
-  ('Cyberpunk 2077', 'A futuristic open-world RPG set in Night City.', 2020),
-  ('The Witcher 3: Wild Hunt', 'Story-driven RPG about monster hunter Geralt.', 2015),
-  ('FIFA 24', 'Football simulation with licensed teams and leagues.', 2023),
-  ('Hades', 'A fast-paced roguelike dungeon crawler.', 2020),
-  ('Minecraft', 'Build and explore a blocky open world.', 2011);
+INSERT INTO products (id, name, description, release_year) VALUES
+  (1, 'Elden Ring', 'An open-world action RPG from FromSoftware.', 2022),
+  (2, 'Cyberpunk 2077', 'A futuristic open-world RPG set in Night City.', 2020),
+  (3, 'The Witcher 3: Wild Hunt', 'Story-driven RPG about monster hunter Geralt.', 2015),
+  (4, 'FIFA 24', 'Football simulation with licensed teams and leagues.', 2023),
+  (5, 'Hades', 'A fast-paced roguelike dungeon crawler.', 2020),
+  (6, 'Minecraft', 'Build and explore a blocky open world.', 2011);
 
 -- Offers: (product_id, seller_id, platform_id, region_id, price_cents)
 INSERT INTO offers (product_id, seller_id, platform_id, region_id, price_cents) VALUES
